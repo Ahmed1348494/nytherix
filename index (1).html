@@ -1,0 +1,75 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nytherix</title>
+<meta name="claude:search" content="Nytherix is an Arabic Minecraft download site with small original shaders, resource packs and data packs for Java and Bedrock. Visitors filter by edition and category, then save a pack.">
+<style>
+:root{--bg:#f4f3fb;--card:#fff;--fg:#18152b;--mut:#66617f;--ac:#6d3df5;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0b1a;--card:#1a1630;--fg:#f1eeff;--mut:#a29cc4;--ac:#9b7bff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e0b1a;--card:#1a1630;--fg:#f1eeff;--mut:#a29cc4;--ac:#9b7bff;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:16px}h1{margin:8px 0;font-size:2.4rem;color:var(--ac);direction:ltr;text-align:center}
+p{color:var(--mut);margin:6px 0}nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+select,button,input{font:inherit;border-radius:10px;border:1px solid var(--ac);padding:8px 14px;background:var(--card);color:var(--fg)}
+button[aria-pressed=true],.dl{background:var(--ac);color:var(--bg)}input{width:100%;box-sizing:border-box}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+article{background:var(--card);border-radius:14px;padding:14px}h3{margin:0}small{color:var(--ac)}
+</style></head><body><main>
+<h1>Nytherix</h1><p style="text-align:center">إضافات ماين كرافت لجافا وبيدروك</p>
+<input id="q" placeholder="ابحث…"><nav id="ed"></nav><nav id="cat"></nav><nav><select id="ver" aria-label="الإصدار"></select><select id="ld" aria-label="نوع المود"></select></nav>
+<p id="msg" role="status"></p><div id="list"></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const items=[],add=(ed,cat,id,name,desc,files)=>items.push({ed,cat,id,name,desc,files});
+[['warm','شادر دافي','ألوان غروب دافية','c*=vec3(1.15,1.02,0.85);'],
+['cold','شادر تلجي','ألوان باردة مزرقة','c*=vec3(0.85,1.0,1.18);'],
+['bw','أبيض وأسود','شكل أفلام زمان','c=vec3(dot(c,vec3(0.3,0.59,0.11)));'],
+['sepia','شادر قديم','لون صور قديمة','c=vec3(dot(c,vec3(0.3,0.59,0.11)))*vec3(1.2,1.0,0.75);'],
+['vivid','ألوان قوية','ألوان أوضح وأزهى','c=mix(vec3(dot(c,vec3(0.3,0.59,0.11))),c,1.4);'],
+['cinema','سينمائي','أطراف الشاشة غامقة','c*=1.0-0.8*dot(uv-0.5,uv-0.5);']].forEach(([id,n,d,fx])=>add('java','شادرات',id,n,d+' (Iris)',{
+'shaders/final.vsh':'#version 120\nvarying vec2 uv;\nvoid main(){gl_Position=ftransform();uv=gl_MultiTexCoord0.xy;}\n',
+'shaders/final.fsh':'#version 120\nuniform sampler2D colortex0;\nvarying vec2 uv;\nvoid main(){vec3 c=texture2D(colortex0,uv).rgb;'+fx+'gl_FragColor=vec4(c,1.0);}\n'}));
+[['nyx','قائمة Nytherix','Nytherix World'],['hero','قائمة الأبطال','ابدأ المغامرة'],['chill','قائمة رايقة','العب براحتك']].forEach(([id,n,t])=>{
+const lang=JSON.stringify({'menu.singleplayer':t});
+add('java','ريسورس باك',id,n,'يغير اسم زرار اللعب الفردي',{'pack.mcmeta':JSON.stringify({pack:{description:n,min_format:75,max_format:75}}),'assets/minecraft/lang/en_us.json':lang,'assets/minecraft/lang/ar_sa.json':lang})});
+[['starter','عدة البداية',['give @s stone_sword','give @s stone_pickaxe','give @s bread 16','give @s torch 32']],
+['builder','عدة البناء',['give @s oak_planks 64','give @s glass 64','give @s ladder 32']],
+['miner','عدة المناجم',['give @s iron_pickaxe','give @s torch 64','give @s cooked_beef 16']],
+['speed','سرعة خارقة',['speed']],['night','رؤية ليلية',['night_vision']],['jump','نطة عالية',['jump_boost']]].forEach(([id,n,c])=>{
+const cmds=java=>c.map(x=>x.startsWith('give')?x:(java?'effect give @s ':'effect @s ')+x+' 300 1 true').join('\n');
+add('java','داتا باك',id,n,'اكتب /function nytherix:'+id,{'pack.mcmeta':JSON.stringify({pack:{description:n,min_format:[94,1],max_format:[94,1]}}),['data/nytherix/function/'+id+'.mcfunction']:cmds(true)});
+add('bedrock','داتا باك',id,n,'Behavior Pack: اكتب /function '+id,{'manifest.json':()=>JSON.stringify({format_version:2,header:{name:n,description:'Nytherix',uuid:crypto.randomUUID(),version:[1,0,0],min_engine_version:[1,21,0]},modules:[{type:'data',uuid:crypto.randomUUID(),version:[1,0,0]}]}),['functions/'+id+'.mcfunction']:cmds(false)})});
+const $=s=>document.querySelector(s);let ed='java',cat='الكل',ver='الكل',dl=null;
+const LOADERS={fabric:'Fabric',forge:'Forge',neoforge:'NeoForge',quilt:'Quilt',optifine:'OptiFine',iris:'Iris',vanilla:'Vanilla'};
+items.forEach(i=>{const sh=i.cat==='شادرات';i.ver=sh?'الكل':'1.21.11';i.ld=i.ed==='bedrock'?[]:sh?['iris','optifine']:['vanilla']});
+let ld='الكل';
+let versions='26.3 26.2 26.1.2 26.1 1.21.11 1.21.10 1.21.9 1.21.8 1.21.4 1.21.1 1.21 1.20.6 1.20.4 1.20.1 1.19.4 1.19.2 1.18.2 1.17.1 1.16.5 1.15.2 1.14.4 1.13.2 1.12.2 1.11.2 1.10.2 1.9.4 1.8.9 1.7.10'.split(' ');
+function fill(el,label,opts,cur,set){el.replaceChildren(new Option(label,'الكل'),...opts.map(([v,l])=>new Option(l,v)));el.value=cur;el.onchange=()=>{set(el.value);draw()}}
+function chips(el,opts,cur,set){el.replaceChildren(...opts.map(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',v===cur);b.onclick=()=>{set(v);draw()};return b}))}
+function draw(){
+chips($('#ed'),[['java','جافا'],['bedrock','بيدروك']],ed,v=>ed=v);
+chips($('#cat'),['الكل','شادرات','ريسورس باك','مودات','داتا باك','مابات'].map(x=>[x,x]),cat,v=>cat=v);
+fill($('#ver'),'كل الإصدارات',[...new Set([...versions,...items.map(i=>i.ver).filter(v=>v!=='الكل')])].map(v=>[v,v]),ver,v=>ver=v);
+fill($('#ld'),'كل الأنواع',Object.entries(LOADERS),ld,v=>ld=v);
+const q=$('#q').value.trim(),r=items.filter(i=>i.ed===ed&&(cat==='الكل'||i.cat===cat)&&(ver==='الكل'||i.ver===ver||i.ver==='الكل')&&(ld==='الكل'||i.ld.includes(ld))&&i.name.toLowerCase().includes(q.toLowerCase()));
+$('#list').replaceChildren(...r.map(i=>{const a=document.createElement('article');a.innerHTML='<small></small><h3></h3><p></p><button class="dl">تنزيل</button>';
+a.children[0].textContent=[i.cat,i.ver==='الكل'?'كل الإصدارات':i.ver,...i.ld.map(x=>LOADERS[x])].join(' · ');a.children[1].textContent=i.name;a.children[2].textContent=i.desc;a.children[3].onclick=()=>get(i);return a}));
+if(!r.length)$('#list').textContent='لسه مفيش حاجة في القسم ده.'}
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+async function get(i){
+if(i.url){const a=document.createElement('a');a.href=i.url;a.download=i.name;a.click();return}
+try{const z=new JSZip();for(const [p,v] of Object.entries(i.files))z.file(p,typeof v==='function'?v():v);
+save(await z.generateAsync({type:'blob'}),'nytherix-'+i.id+(i.ed==='bedrock'?'.mcpack':'.zip'))}catch(e){$('#msg').textContent='التنزيل ما تمش.'}}
+// Uploaded files are named: section_version_name.ext
+const SECTIONS={mods:'مودات',shaders:'شادرات',rp:'ريسورس باك',dp:'داتا باك',maps:'مابات'};
+async function uploads(){
+const owner=location.hostname.split('.')[0],repo=location.pathname.split('/')[1];
+if(!location.hostname.endsWith('.github.io'))return;
+const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);if(!r.ok)return;
+for(const f of await r.json()){const [sec,v,...rest]=f.name.split('_');if(!SECTIONS[sec]||!rest.length)continue;
+const l=rest.length>1&&LOADERS[rest[0].toLowerCase()]?rest.shift().toLowerCase():null;
+items.push({ld:l?[l]:[],ed:/\.(mcpack|mcaddon|mcworld)$/i.test(f.name)?'bedrock':'java',cat:SECTIONS[sec],ver:v,name:rest.join('_'),desc:(f.size/1048576).toFixed(1)+' MB',url:encodeURIComponent(f.name)})}
+draw()}
+$('#q').oninput=draw;draw();
+uploads().catch(()=>{});
+fetch('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json').then(r=>r.json()).then(m=>{versions=m.versions.filter(v=>v.type==='release').map(v=>v.id);draw()}).catch(()=>{});
+</script></body></html>
